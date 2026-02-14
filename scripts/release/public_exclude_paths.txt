@@ -1,0 +1,21 @@
+# Internal-only files/paths removed from public snapshot.
+# Supports shell-style globs relative to repository root.
+
+# Agent/runtime local metadata
+AGENTS.md
+CLAUDE.md
+agents/
+.claude/
+local/
+
+# Internal planning / private docs
+docs/internal/
+docs/plans/
+docs/_local/
+docs/ROADMAP.md
+docs/repo_bug_audit_*.md
+
+# Internal tests (private-only in this workflow)
+tests/
+
+# CI is replaced with public template by the release script.

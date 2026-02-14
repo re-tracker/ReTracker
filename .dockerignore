@@ -1,0 +1,28 @@
+.git
+.gitignore
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.venv
+.venv-*
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+
+# Local runtime artifacts
+data/
+weights/
+outputs/
+logs/
+checkpoints/
+lightning_logs/
+
+# Editor / misc
+.vscode/
+.idea/
+local/
+scratch/
+third_party/
+_tmp*
+

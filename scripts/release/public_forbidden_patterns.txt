@@ -1,0 +1,6 @@
+# Forbidden tokens in public README/.gitignore/tests views (PCRE).
+(?i)\bclaude\b
+(?i)\bcodex\b
+(?i)\bagent\b
+(?i)\.claude/
+(?i)agents/main_agent\.md

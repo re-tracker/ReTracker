@@ -1,0 +1,43 @@
+# Canonical latest checkpoint aliases.
+#
+# Keep alias names stable. Update only target paths/URLs for new releases.
+# Paths are resolved relative to repository root when not absolute.
+
+schema_version: "1"
+
+aliases:
+  latest:
+    path: "weights/retracker_b1.7_wo_dinov3.ckpt"
+    variant: "standard"
+    version: "b1.7"
+    companion: "weights/retracker_b1.7_dinov3_only.ckpt"
+    download_url: "https://drive.google.com/file/d/1lkjD8CdnDxwGlDQVazcQubfVIRNgNlPr/view?usp=drive_link"
+
+  latest-standard:
+    path: "weights/retracker_b1.7_wo_dinov3.ckpt"
+    variant: "standard"
+    version: "b1.7"
+    companion: "weights/retracker_b1.7_dinov3_only.ckpt"
+    download_url: "https://drive.google.com/file/d/1lkjD8CdnDxwGlDQVazcQubfVIRNgNlPr/view?usp=drive_link"
+
+  latest-light:
+    path: "weights/retracker_light_b1.7_wo_dinov3.ckpt"
+    variant: "light"
+    version: "b1.7"
+    companion: "weights/retracker_light_b1.7_dinov3_only.ckpt"
+    download_url: "https://drive.google.com/file/d/1tlffIRQCHYTLCYbSIFqatESLmixLjlR9/view?usp=drive_link"
+
+  retracker-b1.7:
+    path: "weights/retracker_b1.7_wo_dinov3.ckpt"
+    variant: "standard"
+    version: "b1.7"
+    companion: "weights/retracker_b1.7_dinov3_only.ckpt"
+    download_url: "https://drive.google.com/file/d/1lkjD8CdnDxwGlDQVazcQubfVIRNgNlPr/view?usp=drive_link"
+
+  retracker-light-b1.7:
+    path: "weights/retracker_light_b1.7_wo_dinov3.ckpt"
+    variant: "light"
+    version: "b1.7"
+    companion: "weights/retracker_light_b1.7_dinov3_only.ckpt"
+    download_url: "https://drive.google.com/file/d/1tlffIRQCHYTLCYbSIFqatESLmixLjlR9/view?usp=drive_link"
+

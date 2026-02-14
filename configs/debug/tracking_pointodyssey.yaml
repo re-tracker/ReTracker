@@ -1,0 +1,49 @@
+# PointOdyssey tracking-only training (memory-friendly debug).
+#
+# Usage:
+#   CUDA_VISIBLE_DEVICES=1 python -m retracker train fit \
+#     --defaults_config configs/train/stage4_unified.yaml \
+#     --exp_config configs/debug/tracking_pointodyssey.yaml
+#
+# Notes:
+# - This config intentionally reduces spatial/temporal size to fit on 24GB GPUs.
+# - It is meant for profiling/data-pipeline debugging, not final training quality.
+
+data:
+  init_args:
+    unified_config:
+      training_tasks:
+        - tracking
+      batch_size: 1
+      num_workers: 8
+      persistent_workers: true
+      prefetch_factor: 2
+
+    video_config:
+      dataset:
+        # Keep the dataset small for quick runs.
+        subset_p: sample
+        videos_per_scene_p: 8
+        anno_cache_size_p: 8
+
+        # Reduce memory: shorter clips + smaller crop.
+        s_p: 4
+        s_frames_p: 4
+        crop_size: [256, 256]
+        n_per_image_p: 128
+
+model:
+  config:
+    # Reduce token counts for speed/memory.
+    fixed_coarse_spvs_num: 200
+    queries_keypoints_num: 128
+    retracker_config:
+      fixed_coarse_spvs_num: 200
+      fixed_fine_queries_num: 128
+      queries_keypoints_num: 128
+
+trainer:
+  num_sanity_val_steps: 0
+  limit_val_batches: 0
+  max_steps: 10
+  precision: bf16-mixed

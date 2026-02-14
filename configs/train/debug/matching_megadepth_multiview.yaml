@@ -1,0 +1,69 @@
+# MegaDepth multi-view matching-as-video training (debug-friendly).
+#
+# This config enables the MegaDepth multi-view sampler:
+# - Sample 1 anchor + (T-1) target views from the same MegaDepth scene (not necessarily temporal).
+# - Return tracking-style tensors (images/trajs/valids/gt_cls_ids_S).
+# - Route training through the causal video path (so joint_video_forward can run 12 frames at once).
+#
+# Usage:
+#   conda activate retracker_env
+#   bash scripts/train/train.sh stage4 debug_megadepth_multiview \
+#     --exp_config configs/train/debug/matching_megadepth_multiview.yaml
+
+data:
+  init_args:
+    unified_config:
+      training_tasks:
+        - matching
+      batch_size: 1
+
+    matching_config:
+      DATASET:
+        TRAIN_DATA_SOURCE:
+          - MegaDepth
+        TRAIN_LIST_PATH:
+          - "${paths.MEGADEPTH_INDEX_ROOT}/trainvaltest_list/train_debug_list.txt"
+
+        # Keep validation/test on MegaDepth as well.
+        #
+        # NOTE: stage4_unified.yaml defaults VAL_* to ScanNet. If you switch
+        # VAL_DATA_SOURCE to MegaDepth you must also update VAL_* paths, or the
+        # builder will still try to read ScanNet lists/npz roots.
+        VAL_DATA_SOURCE: MegaDepth
+        VAL_DATA_ROOT: "${paths.DATA_ROOT}"
+        VAL_NPZ_ROOT: "${paths.MEGADEPTH_INDEX_ROOT}/scene_info_val_1500"
+        VAL_LIST_PATH: "${paths.MEGADEPTH_INDEX_ROOT}/trainvaltest_list/val_list.txt"
+
+        TEST_DATA_SOURCE: MegaDepth
+        TEST_DATA_ROOT: "${paths.DATA_ROOT}"
+        TEST_NPZ_ROOT: "${paths.MEGADEPTH_INDEX_ROOT}/scene_info_val_1500"
+        TEST_LIST_PATH: "${paths.MEGADEPTH_INDEX_ROOT}/trainvaltest_list/test_list.txt"
+
+        # Enable multi-view sampling.
+        MEGADEPTH_MULTIVIEW: true
+        # Keep this small so the config fits on a single 24G card even if the GPU
+        # is shared with other processes. Override in the CLI / full config for
+        # real 12-frame training.
+        MEGADEPTH_MULTIVIEW_NUM_FRAMES: 4
+        MEGADEPTH_MULTIVIEW_NUM_POINTS: 64
+
+model:
+  config:
+    retracker_config:
+      # Treat it like video training (anchor -> many targets).
+      model_task_type: causal_video_matching
+
+      # Enable joint multi-frame forwarding + global attention on DINO 16x tokens.
+      use_joint_video_forward: true
+      joint_video_forward_frames: 4
+      joint_dino_global_attention:
+        enabled: true
+        layer_num: 2
+        nhead: 8
+        max_frames: 4
+
+trainer:
+  num_sanity_val_steps: 0
+  limit_val_batches: 0
+  precision: bf16-mixed
+  max_steps: 10

@@ -1,0 +1,64 @@
+# MegaDepth multi-view matching-as-video training.
+#
+# This config enables the MegaDepth multi-view sampler:
+# - Sample 1 anchor + (T-1) target views from the same MegaDepth scene (not necessarily temporal).
+# - Return tracking-style tensors (images/trajs/valids/gt_cls_ids_S).
+# - Route training through the causal video path (so joint_video_forward can run 12 frames at once).
+#
+# Usage:
+#   conda activate retracker_env
+#   bash experiments/training/train_megadepth_multiview.sh megadepth_multiview
+#
+# Notes:
+# - Dataset paths are resolved via configs/paths.yaml + configs/paths_local.yaml.
+# - Make sure `paths.DATA_ROOT` / `paths.MEGADEPTH_INDEX_ROOT` are set.
+
+data:
+  init_args:
+    unified_config:
+      training_tasks:
+        - matching
+      # 12-frame joint forward is memory heavy; keep batch_size=1 by default.
+      # Override via CLI when you have more GPU memory.
+      batch_size: 1
+
+    matching_config:
+      DATASET:
+        TRAIN_DATA_SOURCE:
+          - MegaDepth
+
+        # Keep validation/test on MegaDepth as well (avoid requiring ScanNet paths).
+        VAL_DATA_SOURCE: MegaDepth
+        VAL_DATA_ROOT: "${paths.DATA_ROOT}"
+        VAL_NPZ_ROOT: "${paths.MEGADEPTH_INDEX_ROOT}/scene_info_val_1500"
+        VAL_LIST_PATH: "${paths.MEGADEPTH_INDEX_ROOT}/trainvaltest_list/val_list.txt"
+
+        TEST_DATA_SOURCE: MegaDepth
+        TEST_DATA_ROOT: "${paths.DATA_ROOT}"
+        TEST_NPZ_ROOT: "${paths.MEGADEPTH_INDEX_ROOT}/scene_info_val_1500"
+        TEST_LIST_PATH: "${paths.MEGADEPTH_INDEX_ROOT}/trainvaltest_list/test_list.txt"
+
+        # Enable multi-view sampling.
+        MEGADEPTH_MULTIVIEW: true
+        MEGADEPTH_MULTIVIEW_NUM_FRAMES: 12
+        MEGADEPTH_MULTIVIEW_NUM_POINTS: 160
+
+model:
+  config:
+    retracker_config:
+      # Treat it like video training (anchor -> many targets).
+      model_task_type: causal_video_matching
+
+      # Enable joint multi-frame forwarding + global attention on DINO 16x tokens.
+      use_joint_video_forward: true
+      joint_video_forward_frames: 12
+      joint_dino_global_attention:
+        enabled: true
+        layer_num: 2
+        nhead: 8
+        max_frames: 12
+
+trainer:
+  # Avoid OOM during Lightning's sanity-check validation on large clips.
+  # Enable validation explicitly once the training loop is stable.
+  num_sanity_val_steps: 0

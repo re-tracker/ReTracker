@@ -1,0 +1,55 @@
+# Example config for `python -m retracker apps samv2_joint --config <this.yaml>`
+
+video_path: retracker/apps/assets/horsejump-high.mp4
+
+video:
+  resized_wh: [512, 384]
+  max_frames: 120
+  backend: opencv
+  auto_rotate: true
+
+retracker:
+  # Set this to your ReTracker checkpoint path.
+  ckpt_path: null
+  device: auto
+  dtype: bf16
+  fast_start: true
+
+sam2:
+  model_cfg: configs/sam2.1/sam2.1_hiera_s.yaml
+  # Set this to your SAM2 checkpoint path (e.g., under weights/sam2/).
+  ckpt_path: null
+  device: cuda
+  amg_points_per_side: 32
+  amg_pred_iou_thresh: 0.8
+  amg_stability_score_thresh: 0.95
+  offload_video_to_cpu: true
+  offload_state_to_cpu: false
+
+fusion:
+  num_query_points: 100
+  query_strategy: segmentation_fps
+  vis_score_thr: 0.5
+  ransac_thresh_px: 3.0
+  min_inliers: 20
+  support_thr: 0.6
+  enable_reseed: true
+  enable_warp_or: true
+  enable_warp_and: true
+  max_refines: 3
+  cooldown_frames: 5
+  reseed_k_pos: 8
+  reseed_k_neg: 8
+  reseed_box_pad: 10
+  reseed_alpha: 0.7
+  close_ks: 0
+  open_ks: 0
+  min_area: 0
+
+visualization:
+  fps: 10
+
+output:
+  output_dir: ./outputs/samv2_joint
+  save_video: true
+  save_npz: true

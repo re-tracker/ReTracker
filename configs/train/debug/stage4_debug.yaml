@@ -1,0 +1,75 @@
+trainer:
+  check_val_every_n_epoch: 300
+  num_sanity_val_steps: 1
+  precision: bf16-mixed # bf16-mixed has bug in matching training now
+
+data:
+  init_args:
+    unified_config:
+      training_tasks:
+        - matching
+        - tracking
+
+    video_config:
+      dataset:
+        n_per_image: &fixed_queries_num 1000
+        fixed_fine_queries_num: &fixed_fine_queries_num 100
+        n_per_image_k: *fixed_queries_num
+        n_per_image_m: *fixed_queries_num
+        n_per_image_p: *fixed_queries_num
+        s_p: 4
+        s_frames_p: 4
+
+        dataset_name: 
+          # - flyingthings # flyingthings or kubrics
+          # - kubrics # flyingthings or kubrics
+          # - panning_movie # flyingthings or kubrics
+          - pointodyssey # flyingthings or kubrics
+          # - k_epic
+          # - Cotracker3_Kubric
+
+
+
+    matching_config:
+      DATASET:
+          # Path variables are resolved from configs/paths.yaml (or paths_local.yaml)
+          BASIC_PATH: &basic_path "${paths.DATA_ROOT}/MegaDepth"
+          TRAIN_DATA_ROOT: *basic_path
+          VAL_DATA_SOURCE: MegaDepth
+          VAL_DATA_ROOT: *basic_path
+          TEST_DATA_SOURCE: MegaDepth
+          TEST_DATA_ROOT: *basic_path
+
+          # Default policy: do NOT use the held-out TEST split during routine
+          # runs. Keep TEST_* for backward compatibility, but mirror VAL.
+          USE_TEST_SET: false
+
+          TRAIN_LIST_PATH:
+            - "${paths.DATA_ROOT}/megadepth/indexs/megadepth_indices/trainvaltest_list/train_debug_list_real.txt"
+          TRAIN_NPZ_ROOT:
+            - "${paths.DATA_ROOT}/megadepth_indices_sanitized/scene_info_0.1_0.7"
+          VAL_NPZ_ROOT: "${paths.DATA_ROOT}/megadepth_indices_sanitized/scene_info_val_1500"
+          VAL_LIST_PATH: "${paths.DATA_ROOT}/megadepth_indices_sanitized/trainvaltest_list/val_list.txt"
+          TEST_NPZ_ROOT: "${paths.DATA_ROOT}/megadepth_indices_sanitized/scene_info_val_1500"
+          TEST_LIST_PATH: "${paths.DATA_ROOT}/megadepth_indices_sanitized/trainvaltest_list/val_list.txt"
+
+
+model:
+  # Pretrained checkpoint - set in paths.yaml or paths_local.yaml (use null to train from scratch)
+  pretrained_ckpt: "${paths.PRETRAINED_CKPT}"
+  config:
+    queries_keypoints_num: *fixed_fine_queries_num # 512 for fine training
+    retracker_config:
+      train_fine: &train_fine true
+      fixed_coarse_spvs_num: 200 # keep consistent with model.config.fixed_coarse_spvs_num
+      fixed_fine_queries_num: *fixed_fine_queries_num # 512 for fine training
+      queries_keypoints_num: *fixed_fine_queries_num # 512 for fine training
+      # Debug parameters for distributed training verification
+      debug_mode: true
+      debug_batches: 5
+      
+    fixed_coarse_spvs_num: &fixed_token_num 200 # anchors + queries
+    loss_config:
+      train_fine: *train_fine
+    viz_config:
+      plot_flow: false

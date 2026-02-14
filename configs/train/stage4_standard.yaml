@@ -1,0 +1,26 @@
+data:
+  init_args:
+    unified_config:
+      training_tasks:
+        - matching
+        - tracking
+
+    video_config:
+      dataset:
+        dataset_name:
+          - panning_movie
+
+    matching_config:
+      DATASET:
+        TRAIN_DATA_SOURCE:
+          - MegaDepth
+          - ScanNet
+        TRAIN_DATA_SAMPLE_RATIO:
+          - 0.5
+          - 0.5
+        TRAIN_NPZ_ROOT:
+          - "${paths.MEGADEPTH_INDEX_ROOT}/scene_info_0.1_0.7"
+          - "${paths.SCANNET_ROOT}/matching_indices_0.1_0.7_0.0/scene_info"
+        TRAIN_LIST_PATH:
+          - "${paths.MEGADEPTH_INDEX_ROOT}/trainvaltest_list/train_list.txt"
+          - "${paths.SCANNET_ROOT}/matching_indices_0.1_0.7_0.0/train_list.txt"

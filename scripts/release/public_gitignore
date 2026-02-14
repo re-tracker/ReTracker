@@ -1,0 +1,23 @@
+# Public release ignore rules (sanitized)
+
+# Python cache / binaries
+__pycache__/
+*.py[cod]
+*.so
+
+# Virtual environments
+.venv/
+venv/
+.env
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Local runtime artifacts
+data/
+weights/
+outputs/
+logs/
+checkpoints/
